@@ -1,0 +1,25 @@
+name: Tracked ignored files
+
+on:
+  pull_request:
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+
+jobs:
+  tracked-ignored:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Exempt research inputs/outputs that are tracked on purpose although .gitignore matches them:
+      #   data/                                               model weights (*.h5) and image/table sets
+      #   P_R_classifier/                                     saved TensorFlow model (*.pb, variables)
+      #   pre_processing/prep_data_staging/                   staged core images (*.jpg)
+      #   primary_recurrent_classifier/jup_nb/submission.csv  classifier results table
+      #   primary_recurrent_classifier/methylation_classifier/ saved TensorFlow model (*.pb, variables)
+      - name: No tracked files that .gitignore ignores
+        run: |
+          bad=$(git ls-files -ci --exclude-standard | grep -vE '^(data/|P_R_classifier/|pre_processing/prep_data_staging/|primary_recurrent_classifier/jup_nb/submission\.csv$|primary_recurrent_classifier/methylation_classifier/)' || true)
+          [ -z "$bad" ] || { echo "tracked files that .gitignore ignores:"; echo "$bad" | head -50; exit 1; }
