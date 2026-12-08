@@ -147,4 +147,4 @@ Werkzeug==3.1.9
 widgetsnbextension==4.0.9
 wrapt==1.17.2
 wsproto==1.2.0
-zipp==3.23.0
+zipp==4.1.2
